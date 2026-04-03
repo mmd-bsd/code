@@ -20,9 +20,20 @@ def receive_wifi_data():
         for p in parts:
             if p.startswith('S:'):
                 steer_val = int(p.split(':')[1])
+                steer_val = -(-0.307*steer_val + 177.8 )*1.5
+                if(steer_val>60):
+                    steer_val= 60
+                elif(steer_val<-60):  
+                    steer_val = -60  
                 steer_slider.set(steer_val) # This automatically calls update_visuals
             elif p.startswith('T:'):
                 throttle_val = int(p.split(':')[1])
+                throttle_val = 0.90*throttle_val - 481
+                if(throttle_val > 100):
+                    throttle_val=100
+                elif (throttle_val<0):
+                    throttle_val = 0
+                        
                 throttle_slider.set(throttle_val)
                 
     except BlockingIOError:
@@ -116,7 +127,7 @@ canvas.pack()
 slider_frame = tk.Frame(root, bg="#F0F0F0")
 slider_frame.pack(fill=tk.X, padx=20, pady=10)
 
-steer_slider = tk.Scale(slider_frame, from_=-45, to=45, orient=tk.HORIZONTAL, label="Steering Input", length=200, command=update_visuals, bg="#F0F0F0")
+steer_slider = tk.Scale(slider_frame, from_=-60, to=60, orient=tk.HORIZONTAL, label="Steering Input", length=200, command=update_visuals, bg="#F0F0F0")
 steer_slider.pack(side=tk.LEFT, padx=30)
 steer_slider.set(0)
 

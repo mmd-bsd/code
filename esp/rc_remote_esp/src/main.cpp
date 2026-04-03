@@ -38,10 +38,10 @@ void loop() {
   
   // Map raw values to desired ranges for the simulator
   // Steer: -45 to 45 degrees
-  int steerMapped = map(steerRaw, 1820, 2970, -45, 45);
+  int steerMapped = map(steerRaw, 0, 4095, 0, 1000);
   
   // Throttle: 0 to 100 percent
-  int throttleMapped = map(throttleRaw, 2037, 2495, 100, 0);
+  int throttleMapped = map(throttleRaw, 0, 4095, 1000, 0);
   
   // Construct the formatted string message (Format: "S:angle,T:throttle")
   char message[32];
