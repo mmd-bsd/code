@@ -129,17 +129,18 @@ void loop() {
 
     int steerRaw = 500;
     int throttleRaw = 500;
-    sscanf(packetBuffer, "S:%d,T:%d", &steerRaw, &throttleRaw);
+    int reverseFlag = 0;
+    sscanf(packetBuffer, "S:%d,T:%d,R:%d", &steerRaw, &throttleRaw, &reverseFlag);
 
     // --- 2. Calculate Targets ---
     // Steering Math
-    steerAngleDegRaw = (-0.307 * steerRaw + 177.8 ) * 1.5;
+    steerAngleDegRaw = (-0.307 * steerRaw + 178.8 ) * 1.5;
     targetServoAngle = map((int)steerAngleDegRaw, -60, 60, 30, 150);
 
     targetServoAngle = constrain(targetServoAngle, 35, 135);
 
     // Throttle Math
-    baseSpeed = (throttleRaw * 0.90 - 481) * 2.5;
+    baseSpeed = (throttleRaw * 0.91 - 491) * 2.5;
     if(baseSpeed < 0) baseSpeed = 0; 
     
     float leftSpeed = baseSpeed;
@@ -201,9 +202,15 @@ void loop() {
       }
     }
 
+    // Apply Reverse Flag
+    if (reverseFlag == 1) {
+      leftSpeed = -leftSpeed;
+      rightSpeed = -rightSpeed;
+    }
+
     // Drive Motors
-    leftSpeed = constrain(leftSpeed, 0, 255);
-    rightSpeed = constrain(rightSpeed, 0, 255);
+    leftSpeed = constrain(leftSpeed, -255, 255);
+    rightSpeed = constrain(rightSpeed, -255, 255);
 
     if (leftSpeed >= 0) {
       digitalWrite(ML_DIR_PIN, HIGH); 
