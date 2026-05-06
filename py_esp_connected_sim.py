@@ -29,7 +29,7 @@ def receive_wifi_data():
                 steer_slider.set(steer_val) # This automatically calls update_visuals
             elif p.startswith('T:'):
                 throttle_val = int(p.split(':')[1])
-                throttle_val = 0.91*throttle_val - 491
+                throttle_val = 0.91*throttle_val - 500
                 if(throttle_val > 100):
                     throttle_val=100
                 elif (throttle_val<0):

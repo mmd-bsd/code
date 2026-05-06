@@ -140,7 +140,7 @@ void loop() {
     targetServoAngle = constrain(targetServoAngle, 35, 135);
 
     // Throttle Math
-    baseSpeed = (throttleRaw * 0.91 - 491) * 2.5;
+    baseSpeed = (throttleRaw * 0.91 - 500) * 2.5;
     if(baseSpeed < 0) baseSpeed = 0; 
     
     float leftSpeed = baseSpeed;
