@@ -9,6 +9,7 @@ sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
 sock.bind((UDP_IP, UDP_PORT))
 sock.setblocking(False) # Non-blocking mode to prevent GUI freeze
 
+reverse_led_state = 0 # Global variable to store the reverse flag state
 def receive_wifi_data():
     try:
         # Try to receive data up to 1024 bytes
@@ -35,6 +36,10 @@ def receive_wifi_data():
                     throttle_val = 0
                         
                 throttle_slider.set(throttle_val)
+            elif p.startswith('R:'):
+                global reverse_led_state
+                reverse_led_state = int(p.split(':')[1])
+                update_visuals()
                 
     except BlockingIOError:
         # No data available right now, just pass
@@ -79,7 +84,20 @@ def update_visuals(val=None):
     canvas.create_polygon(right_points, fill="#222222", outline="#444444", width=2)
         
     text_cx = (left_tire_x + right_tire_x) / 2
-    canvas.create_text(text_cx, tires_y_center + 120, text=f"Steer: {steer_angle}°", font=("Helvetica", 12, "bold"))
+    canvas.create_text(text_cx, tires_y_center + 60, text=f"Steer: {steer_angle:.1f}°", font=("Helvetica", 12, "bold"))
+
+    # --- Reverse Indicator LED ---
+    # Position the LED near the steering display
+    led_cx, led_cy = text_cx - 30, tires_y_center + 85 # Below the steer text
+    led_radius = 8
+    
+    led_fill_color = "#FF0000" if reverse_led_state == 1 else "#888888" # Red for ON, gray for OFF
+    led_outline_color = "darkred" if reverse_led_state == 1 else "#555555"
+
+    canvas.create_oval(led_cx - led_radius, led_cy - led_radius,
+                       led_cx + led_radius, led_cy + led_radius,
+                       fill=led_fill_color, outline=led_outline_color, width=1)
+    canvas.create_text(led_cx + 40, led_cy, text="Reverse", font=("Helvetica", 10, "bold"), fill=led_fill_color)
 
     # --- Section 2: Throttle Gauge Simulation ---
     throttle_val = throttle_slider.get()
