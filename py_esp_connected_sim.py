@@ -21,7 +21,7 @@ def receive_wifi_data():
         for p in parts:
             if p.startswith('S:'):
                 steer_val = int(p.split(':')[1])
-                steer_val = -(-0.307*steer_val + 177.8 )*1.5
+                steer_val = -(-0.307*steer_val + 178.8 )*1.5
                 if(steer_val>60):
                     steer_val= 60
                 elif(steer_val<-60):  
@@ -29,7 +29,7 @@ def receive_wifi_data():
                 steer_slider.set(steer_val) # This automatically calls update_visuals
             elif p.startswith('T:'):
                 throttle_val = int(p.split(':')[1])
-                throttle_val = 0.90*throttle_val - 481
+                throttle_val = 0.91*throttle_val - 491
                 if(throttle_val > 100):
                     throttle_val=100
                 elif (throttle_val<0):

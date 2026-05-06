@@ -27,7 +27,7 @@ void setup() {
   Serial.begin(115200);
   
   // Initialize the button pin
-  pinMode(reverseBtnPin, INPUT);
+  pinMode(reverseBtnPin, INPUT_PULLDOWN);
   
   // Create Wi-Fi Access Point
   Serial.println("Setting up Access Point...");
