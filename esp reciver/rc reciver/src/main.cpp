@@ -7,13 +7,15 @@
 // --- Configuration ---
 const char* ssid = "RC_Car_Remote";
 const char* password = "password123";
-
+const int print_EN = 0 ;
 const int udpPort = 4210;
 WiFiUDP udp;
 
 // --- Physical Dimensions ---
 const float WHEEL_BASE = 220.0;
 const float TRACK_WIDTH = 160.0;
+int def_lock = 0 ;
+int def_lock_counter = 0;
 
 // --- Pin Definitions ---
 const int SERVO_PIN = 13;
@@ -36,7 +38,8 @@ ESP32Encoder encoderRight;
 const int pwmFreq = 10000;
 const int pwmResolution = 8;
 const int ML_PWM_CH = 4;     
-const int MR_PWM_CH = 5;     
+const int MR_PWM_CH = 5;   
+float baseSpeed = 0 ;  
 
 // --- Smart Servo Variables (Anti-Jitter / Lerp) ---
 float currentServoAngleFloat = 90.0; // Use float for smooth interpolation
@@ -136,11 +139,45 @@ void loop() {
     targetServoAngle = constrain(targetServoAngle, 35, 135);
 
     // Throttle Math
-    float baseSpeed = (throttleRaw * 0.90 - 481) * 2.5;
+    baseSpeed = (throttleRaw * 0.90 - 481) * 2.5;
     if(baseSpeed < 0) baseSpeed = 0; 
     
     float leftSpeed = baseSpeed;
     float rightSpeed = baseSpeed;
+    ////////////////////////////////////////////////////turning def lock on conditions
+    if (steerAngleDegRaw > 30 && baseSpeed == 0 )
+    {
+      def_lock_counter ++;
+    }
+    else if (steerAngleDegRaw > -30 )
+    {
+       def_lock_counter = 0 ;
+    }
+
+    if(def_lock_counter > 200 && steerAngleDegRaw > 30 )
+    {
+      def_lock = 1 ;
+      def_lock_counter = 0 ; 
+
+    }
+
+   //////////////////////////////////////////////////turning off def lock condition 
+   if (steerAngleDegRaw < -30 && baseSpeed == 0 )
+    {
+      def_lock_counter ++;
+    }
+    else if (steerAngleDegRaw < 30 )
+    {
+       def_lock_counter = 0 ;
+    }
+
+    if(def_lock_counter >200 && steerAngleDegRaw < -30)
+    {
+      def_lock = 0 ;
+      def_lock_counter = 0 ;
+    }
+
+  
 
     // Differential Math
     if (abs(steerAngleDegRaw) > 2.0 && abs(baseSpeed) > 10.0) { 
@@ -151,6 +188,10 @@ void loop() {
       float outerFactor = (turnRadius + (TRACK_WIDTH / 2.0)) / turnRadius;
       float speedRatio = innerFactor / outerFactor;
 
+      if(def_lock ==1 )
+      {
+        speedRatio = 1.0 ;
+      }
       if (steerAngleDegRaw > 0) { 
         leftSpeed = baseSpeed;                    
         rightSpeed = baseSpeed * speedRatio;      
@@ -194,10 +235,10 @@ void loop() {
   }
 
   // --- 4. Debug Prints ---
-  if (millis() - lastPrintTime > 200) {
-    Serial.printf("Target S_Ang: %d | Real S_Ang: %d | ML_PWM: %d\n", 
-                  targetServoAngle, (int)currentServoAngleFloat, 
-                  ledcRead(ML_PWM_CH));
+  if (millis() - lastPrintTime > 200 && print_EN ==1 ) {
+    Serial.printf("Target S_Ang: %d | steerangleraw: %.1f | ML_PWM: %d | def lock : %d | tr: %f | cn:%d \n", 
+                  targetServoAngle, steerAngleDegRaw, 
+                  ledcRead(ML_PWM_CH)  ,def_lock ,baseSpeed ,def_lock_counter);
     lastPrintTime = millis();
   }
 }

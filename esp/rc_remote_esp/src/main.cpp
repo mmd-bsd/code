@@ -17,9 +17,17 @@ WiFiUDP udp;
 const int steerPin = 34;    // Analog pin for steering input
 const int throttlePin = 35; // Analog pin for throttle input
 
+// Define Digital Pin for Reverse Button
+const int reverseBtnPin = 32; 
+int reverseFlag = 0;
+int lastButtonState = LOW;
+
 void setup() {
   // Initialize Serial Monitor
   Serial.begin(115200);
+  
+  // Initialize the button pin
+  pinMode(reverseBtnPin, INPUT);
   
   // Create Wi-Fi Access Point
   Serial.println("Setting up Access Point...");
@@ -36,6 +44,15 @@ void loop() {
   int steerRaw = analogRead(steerPin);
   int throttleRaw = analogRead(throttlePin);
   
+  // Read the button state
+  int currentButtonState = digitalRead(reverseBtnPin);
+  
+  // Check for button release (HIGH to LOW transition)
+  if (lastButtonState == HIGH && currentButtonState == LOW) {
+    reverseFlag = (reverseFlag == 0) ? 1 : 0; // Toggle the flag
+  }
+  lastButtonState = currentButtonState;
+  
   // Map raw values to desired ranges for the simulator
   // Steer: -45 to 45 degrees
   int steerMapped = map(steerRaw, 0, 4095, 0, 1000);
@@ -43,9 +60,9 @@ void loop() {
   // Throttle: 0 to 100 percent
   int throttleMapped = map(throttleRaw, 0, 4095, 1000, 0);
   
-  // Construct the formatted string message (Format: "S:angle,T:throttle")
+  // Construct the formatted string message (Format: "S:angle,T:throttle,R:reverseFlag")
   char message[32];
-  sprintf(message, "S:%d,T:%d", steerMapped, throttleMapped);
+  sprintf(message, "S:%d,T:%d,R:%d", steerMapped, throttleMapped, reverseFlag);
   
   // Send the UDP packet to the Python simulator
   udp.beginPacket(targetIP, targetPort);
